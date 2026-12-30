@@ -1,0 +1,33 @@
+Ashes of Five — Third-Party Open-License Assets & Libraries
+
+1. Three.js (v0.172.0) — MIT License
+   Source: https://github.com/mrdoob/three.js
+   Included as bundled `vendor/three-bundle.js` (with `GLTFLoader` and `SkeletonUtils`).
+   Full MIT license text: `vendor/THREE-LICENSE.txt`.
+
+2. KayKit: Adventurers Character Pack (1.0) — CC0 1.0 Universal (Public Domain)
+   Creator: Kay Lousberg (https://www.kaylousberg.com)
+   Source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0
+   Files used (unused animation clips trimmed for web loading):
+   - `assets/models/hero_rogue.glb` (from `Rogue_Hooded.glb`)
+
+3. KayKit: Skeletons Character Pack (1.0) — CC0 1.0 Universal (Public Domain)
+   Creator: Kay Lousberg (https://www.kaylousberg.com)
+   Source: https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Skeletons-1.0
+   Files used (unused animation clips trimmed for web loading):
+   - `assets/models/skeleton_warrior.glb` (from `Skeleton_Warrior.glb`)
+   - `assets/models/skeleton_rogue.glb` (from `Skeleton_Rogue.glb`)
+
+4. KayKit: Dungeon Remastered (1.0) — CC0 1.0 Universal (Public Domain)
+   Creator: Kay Lousberg (https://www.kaylousberg.com)
+   Source: https://github.com/KayKit-Game-Assets/KayKit-Dungeon-Remastered-1.0
+   Files used:
+   - `wall.glb`, `wall_broken.glb`, `wall_cracked.glb`, `wall_arched.glb`, `wall_corner.glb`, `wall_gated.glb`
+   - `pillar.glb`, `pillar_decorated.glb`, `rubble_large.glb`, `rubble_half.glb`
+   - `barrier.glb`, `crates_stacked.glb`, `barrel_large.glb`
+   - `banner_red.glb`, `banner_thin_red.glb`, `torch_lit.glb`
+   - `floor_tile_large.glb`, `sword_shield_broken.glb`
+
+Note: All KayKit assets above are licensed under Creative Commons Zero (CC0 1.0):
+https://creativecommons.org/publicdomain/zero/1.0/
+Original game code, combat systems, lighting/shaders, atmospheric effects, and Five Dynasties visual curation remain All Rights Reserved by the author.
