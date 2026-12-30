@@ -138,17 +138,36 @@ function locate(x,y){
  ray.ray.intersectPlane(flat,point)
  return {x:clamp(point.x,-borderX,borderX),z:clamp(point.z,-borderZ,borderZ)}
 }
-let cx=0,cz=0,zoom=0,shake=0,angle=0
-const views=[[48,25.6],[39,21.8],[56,30.6]]
+// Follow translation only. Closed-form critically damped spring, no kick from attacks or facing.
+let cx=0,cz=0,angle=0
+const views=[[51,31.5],[43,26.4],[56,35.2]]
+const follow={x:0,z:0,dx:0,dz:0,pitch:51,distance:31.5}
+function resetCamera(){
+ Object.assign(follow,{x:hero.x,z:hero.z,dx:0,dz:0,pitch:views[angle][0],distance:views[angle][1]})
+ cx=hero.x;cz=hero.z
+}
+function damp(k,v,goal,dt){
+ let y=follow[k]-goal,w=10,decay=Math.exp(-w*dt),b=follow[v]+w*y
+ let step=(y+b*dt)*decay-y
+ follow[k]+=clamp(step,-dt*9.7,dt*9.7)
+ follow[v]=clamp((follow[v]-b*w*dt)*decay,-9.7,9.7)
+}
 function frame(dt){
- let [pitch,dist]=views[angle],menu=state==='intro',w=1-Math.exp(-dt*7)
- if(menu){pitch=29;dist=W>H?10:13;cx=-2;cz=.1}
+ let [pitch,dist]=views[angle]
+ if(state==='intro'){pitch=29;dist=W>H?10:13;cx=-2;cz=.1}
  else{
-  const look=hero.running*(hero.action?.18:.75)
-  cx=mix(cx,hero.x*.87+sin(hero.yaw)*look,w);cz=mix(cz,hero.z*.91+cos(hero.yaw)*look,w)
+  const w=1-Math.exp(-dt*6)
+  pitch=follow.pitch=mix(follow.pitch,pitch,w);dist=follow.distance=mix(follow.distance,dist,w)
+  const lateral=clamp((cam.aspect-1)*.44,0,.34)
+  const sx=hero.x-clamp((abs(hero.x)-5)*.58,0,5)*Math.sign(hero.x)*lateral/.34
+  const sz=hero.z-clamp((abs(hero.z)-4)*.52,0,3.4)*Math.sign(hero.z)
+  const zoneX=.72*min(1,cam.aspect),zoneZ=.62
+  const tx=sx+clamp(cx-sx,-zoneX,zoneX),tz=sz+clamp(cz-sz,-zoneZ,zoneZ)
+  damp('x','dx',tx,dt);damp('z','dz',tz,dt)
+  cx=follow.x;cz=follow.z
   dist*=max(1,min(1.45,1.42/cam.aspect))
  }
- let rad=pitch*PI/180,d=dist-zoom,x=cx+shake*(Math.random()-.5),z=cz+shake*(Math.random()-.5)
- cam.position.set(x,d*sin(rad)+.65,z+d*cos(rad));cam.lookAt(x,.65,z)
+ let rad=pitch*PI/180
+ cam.position.set(cx,dist*sin(rad)+.75,cz+dist*cos(rad));cam.lookAt(cx,.75,cz)
  cam.updateMatrixWorld()
 }

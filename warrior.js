@@ -218,6 +218,8 @@ function reach(arm,target){
 }
 function pose(f,t){
  let {body,torso,head,arms,legs,weapon,mat}=f.rig
+ if(f.kind==='hero'&&state!=='intro')leadPose(f,t)
+ else{
  const gait=f.stride,run=f.running,act=f.action,p=act?clamp(act.t/act.d):0,
  bow=f.kind==='bow',big=f.kind==='maul',hero=f.kind==='hero',dead=clamp(f.dead/.39),
  charging=f.charge||0,wind=act?smooth(p/act.start):min(1,charging*3),
@@ -230,7 +232,7 @@ function pose(f,t){
  if(bow){az=0;up=power*.42-.4}
  let twist=bow?.12:mix(-.32+.26*sin(gait)*run,az*.44,power)
  body.position.set(0, .907+.009*sin(t*3+f.phase)*(1-run)+.052*abs(sin(gait))*run-.135*power-.22*roll-.67*dead,0)
- body.rotation.set(-dead*1.49-.46*f.recoil,0,(f.cut?-.27:.43)*roll)
+ body.rotation.set(-dead*1.49-.46*f.recoil,0,dead*.21+(f.side||0)*f.recoil*.21)
  torso.rotation.set(.13+.31*run+.78*roll+.021*sin(t*3+f.phase)+.18*power+(smash?.51*swing*power:0),twist,-.08*sin(gait)*run,'YXZ')
  head.rotation.set(-torso.rotation.x*.55,-twist*.83,0)
  for(let {thigh,shin,s} of legs){
@@ -255,19 +257,20 @@ function pose(f,t){
  weapon.quaternion.setFromUnitVectors(forward,v)
  if(big||bow)reach(arms[1],weapon.position.clone().addScaledVector(v,bow?.24:.27))
  else reach(arms[1],V(.38+.26*power,.025+.14*power,.25-.45*run*cos(gait)-.4*power))
- mat.emissive.setHex(f.flash>0?0xffd9ae:charging>.5?0x77350c:0)
- f.root.rotation.y=f.yaw
- f.root.position.set(f.x,dead>0?sin(dead*PI)*(f.flying?1.55:.48):f.lift||0,f.z)
+ mat.emissive.setRGB(f.flash*5.4,f.flash*2.4,f.flash*.96)
+ f.root.rotation.y=f.facing??f.yaw
+ f.root.position.set(f.x,dead>0?sin(dead*PI)*(f.flying?1.13:.44):f.lift||0,f.z)
  f.root.scale.setScalar(f.size*(1-smooth((f.dead-1.05)/.38)))
+ }
  if(f.ribbon){
   const a=f.ribbon.geometry.attributes.position,base=torso.localToWorld(V(.07,.58,-.115))
   const chain=f.chain
   chain[0].copy(base)
-  let tail=V(-sin(f.yaw),0,-cos(f.yaw))
+  let tail=V(-sin(f.facing??f.yaw),0,-cos(f.facing??f.yaw))
   for(let i=1;i<chain.length;i++){
    let v=chain[i],prev=chain[i-1]
    if(!v.lengthSq()||v.distanceTo(prev)>3)v.copy(prev).addScaledVector(tail,.22)
-   v.sub(prev);v.x-=.131;v.z+=.029*sin(i*.74-5*t);v.addScaledVector(tail,.048+.16*run);v.y+=.049*cos(6*t-i*.65)-.002;v.setLength(.219).add(prev);v.y=max(.11,v.y)
+   v.sub(prev);v.x-=.131;v.z+=.029*sin(i*.74-5*t);v.addScaledVector(tail,.048+.16*f.running);v.y+=.049*cos(6*t-i*.65)-.002;v.setLength(.219).add(prev);v.y=max(.11,v.y)
   }
   chain.forEach((v,i)=>{
    let w=.181*(1-i/17)

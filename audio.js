@@ -44,3 +44,29 @@ const sfx = {
   pickup: () => tone(580, 960, 0.11, "sine", 0.05),
   bow: () => tone(420, 160, 0.09, "triangle", 0.04),
 };
+
+// Separate air displacement, contact transient, low thump, and a brief steel tail.
+function sweepNoise(from,to,d,peak,vol,q=1){
+ if(muted||!audioCtx)return
+ let c=audioCtx,t=c.currentTime
+ if(!sweepNoise.buf){
+  const buf=c.createBuffer(1,c.sampleRate,c.sampleRate),a=buf.getChannelData(0)
+  for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1
+  sweepNoise.buf=buf
+ }
+ let src=c.createBufferSource(),filter=c.createBiquadFilter(),g=c.createGain()
+ src.buffer=sweepNoise.buf;filter.type='bandpass';filter.Q.value=q
+ filter.frequency.setValueAtTime(from,t);filter.frequency.exponentialRampToValueAtTime(to,t+d)
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+peak);g.gain.exponentialRampToValueAtTime(.0001,t+d)
+ src.connect(filter);filter.connect(g);g.connect(c.destination);src.start(t,Math.random()*.55,d)
+}
+function swingSound(form){
+ const hard=form==='finish'||form==='burst'
+ sweepNoise(form==='return'?3100:2150,hard?180:390,hard?.23:.17,hard?.096:.073,.185,.76)
+}
+function impactSound(hard){
+ sweepNoise(5500,820,.108,.004,.21,.67)
+ sweepNoise(930,170,.156,.009,.28,1.15)
+ tone(hard?152:199,hard?46:74,hard?.179:.103,'sine',hard?.172:.104)
+ tone(hard?1527:1907,hard?1310:1700,.121,'sine',.027)
+}

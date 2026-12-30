@@ -3,7 +3,7 @@ module.exports=async(page,run,shot)=>{
  await shot('opening')
  await run(()=>{tick(117)})
  await shot('brawl')
- await run(()=>{let n=0;while(!effects.some(e=>e.type==='arc'&&e.color==='blue'&&e.t>.10)&&n++<300)update(1/90);draw(.02)})
+ await run(()=>{let n=0;while(!hero.trails.some(s=>s.length>7)&&n++<300)update(1/90);draw(.02)})
  await shot('slash')
  console.log(await run(()=>[hero.hp,hero.x,hero.z,streak,kills,state,renderer.info.render]))
 }
